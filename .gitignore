@@ -1,0 +1,20 @@
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+.env
+**/.env
+leads.csv
+history.csv
+.DS_Store
+*.egg-info/
+.pytest_cache/
+
+# Внутренние материалы: прайс, переписка, стратегия, черновики.
+# В публичный репозиторий не попадает.
+kwork-notes/
+_internal/
+canvases/
+docs/_*.txt
+docs/_*.html

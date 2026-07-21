@@ -1,0 +1,38 @@
+# Render Blueprint — демо-сервисы портфолио.
+# Render: New → Blueprint → выберите репозиторий. Сервисы создадутся с готовыми
+# build/start командами, ничего вводить вручную не нужно.
+#
+# Определение схемы: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: kwork-crypto-converter
+    runtime: python
+    plan: free
+    rootDir: projects/03-crypto-converter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+
+  - type: web
+    name: kwork-price-monitor
+    runtime: python
+    plan: free
+    rootDir: projects/02-price-monitor
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+
+  - type: web
+    name: kwork-ai-faq
+    runtime: python
+    plan: free
+    rootDir: projects/04-ai-faq
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      # Пусто = локальный FAQ-матчер. Задайте ключ в дашборде Render,
+      # чтобы включить ответы через OpenAI.
+      - key: OPENAI_API_KEY
+        sync: false

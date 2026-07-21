@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ReplyLab — AI FAQ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">ReplyLab</div>
+      <p class="tag">AI FAQ · Python demo</p>
+    </header>
+
+    <section class="hero">
+      <h1>Ответы для клиентов</h1>
+      <p>Демо AI-помощника для портфолио. Без ключа — локальный FAQ; с <code>OPENAI_API_KEY</code> — ответы через OpenAI.</p>
+    </section>
+
+    <section class="chat">
+      <div id="log" class="log"></div>
+      <form id="form">
+        <input id="input" type="text" placeholder="Спросите: сколько стоит бот?" autocomplete="off" required />
+        <button type="submit">Спросить</button>
+      </form>
+      <div class="chips">
+        <button type="button" data-q="Сколько стоит бот?">Цена бота</button>
+        <button type="button" data-q="Какие сроки?">Сроки</button>
+        <button type="button" data-q="Нужен ли сервер?">Сервер</button>
+        <button type="button" data-q="Делаете парсинг?">Парсинг</button>
+      </div>
+    </section>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

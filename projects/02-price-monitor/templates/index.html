@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Watchlist — Price Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">Watchlist</div>
+    <div class="meta">Обновлено {{ scraped_at }} · {{ count }} позиций</div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Мониторинг цен</h1>
+      <p>Демо парсера на Python: HTML → таблица цен. Для заказчика на Kwork это образец выгрузки каталога в удобный вид (дальше — Excel/CSV и Telegram-алерт).</p>
+    </section>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Товар</th>
+            <th>Цена</th>
+            <th>Валюта</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          <tr>
+            <td>{{ p.name }}</td>
+            <td class="num">{{ "%.0f"|format(p.price) }}</td>
+            <td>{{ p.currency }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="note">
+      <h2>Как продавать</h2>
+      <p>В заказе меняете селекторы под сайт клиента. Этот дашборд — доказательство, что результат можно смотреть глазами, а не только «файл на почту».</p>
+    </section>
+  </main>
+</body>
+</html>

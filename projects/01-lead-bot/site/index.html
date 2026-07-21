@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LeadFlow — Telegram Lead Bot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <header>
+    <div class="logo">LeadFlow</div>
+    <a class="cta-link" href="#demo">Смотреть сценарий</a>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="tag">Pet-проект · Python · aiogram 3</p>
+      <h1>LeadFlow</h1>
+      <p class="sub">Telegram-бот для заявок: меню, FAQ, сбор контакта, уведомление админу и выгрузка в CSV.</p>
+      <div class="actions">
+        <a class="btn" id="open-bot" href="#" target="_blank" rel="noopener">Открыть бота</a>
+        <a class="btn ghost" href="#demo">Как работает</a>
+      </div>
+      <p class="hint">Подставьте username бота в <code>config.js</code> после запуска.</p>
+    </div>
+    <div class="phone" aria-hidden="true">
+      <div class="phone-screen">
+        <div class="bubble in">Привет! Оставьте заявку — админ ответит.</div>
+        <div class="bubble out">Оставить заявку</div>
+        <div class="bubble in">Как вас зовут?</div>
+        <div class="bubble out">Анна</div>
+        <div class="bubble in">Телефон или @username:</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" class="steps">
+    <h2>Сценарий для заказчика</h2>
+    <ol>
+      <li>Клиент жмёт «Оставить заявку»</li>
+      <li>Бот спрашивает имя, контакт, задачу</li>
+      <li>Админ получает сообщение в Telegram</li>
+      <li>Заявки копятся в <code>leads.csv</code>, команда <code>/export</code></li>
+    </ol>
+  </section>
+
+  <section class="sell">
+    <h2>Что продаём этим демо</h2>
+    <p>На Kwork это доказательство, что вы делаете ботов «под ключ», а не только скрипты. Меняете тексты меню — и это уже бот под нишу клиента.</p>
+  </section>
+
+  <footer>
+    <p>Стек: Python, aiogram 3 · репозиторий портфолио</p>
+  </footer>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

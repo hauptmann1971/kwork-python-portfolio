@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RateDesk — Crypto Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <header class="top">
+    <div class="brand">RateDesk</div>
+    <nav>
+      <a href="#convert">Конвертер</a>
+      <a href="#api">API</a>
+      <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Python · FastAPI · portfolio demo</p>
+      <h1>RateDesk</h1>
+      <p class="lede">Конвертер криптовалют с живыми курсами. Демо-проект для портфолио Python-разработчика.</p>
+    </section>
+
+    <section id="convert" class="panel">
+      <form id="form" class="convert-form">
+        <label>
+          <span>Сумма</span>
+          <input type="number" id="amount" value="1" min="0" step="any" required />
+        </label>
+        <label>
+          <span>Из</span>
+          <select id="from">
+            {% for cid, (sym, name) in coins.items() %}
+            <option value="{{ cid }}">{{ sym }} — {{ name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          <span>В</span>
+          <select id="to">
+            <option value="usd">USD</option>
+            <option value="rub" selected>RUB</option>
+            <option value="eur">EUR</option>
+            {% for cid, (sym, name) in coins.items() %}
+            <option value="{{ cid }}">{{ sym }} — {{ name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button type="submit">Конвертировать</button>
+      </form>
+      <div id="result" class="result" hidden>
+        <div class="result-value" id="result-value"></div>
+        <div class="result-meta" id="result-meta"></div>
+      </div>
+    </section>
+
+    <section class="tickers">
+      <h2>Курсы сейчас</h2>
+      <div class="ticker-grid">
+        {% for c in cards %}
+        <article class="ticker">
+          <div class="ticker-sym">{{ c.symbol }}</div>
+          <div class="ticker-name">{{ c.name }}</div>
+          <div class="ticker-price">
+            {% if c.usd %}${{ "%.2f"|format(c.usd) }}{% else %}—{% endif %}
+          </div>
+          <div class="ticker-rub">
+            {% if c.rub %}{{ "%.0f"|format(c.rub) }} ₽{% else %}—{% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section id="api" class="api">
+      <h2>Публичное API</h2>
+      <pre><code>GET /api/convert?amount=1&amp;from=bitcoin&amp;to=rub
+GET /api/prices</code></pre>
+      <p>Подходит как демо бэкенда для заказчиков: конвертация, кэш курсов, HTML-витрина.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Pet-проект портфолио · стек: Python, FastAPI, Jinja2, CoinGecko</p>
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>
