@@ -1,57 +1,71 @@
 # Публикация демо-сайтов
 
-## Render (FastAPI) — автоматически
+## Сейчас развёрнуто: VPS
 
-В корне репозитория лежит `render.yaml` с тремя сервисами: `kwork-crypto-converter`,
-`kwork-price-monitor`, `kwork-ai-faq`. Каждому задан свой `rootDir`, поэтому
-монорепозиторий разворачивается без ручной настройки.
+Три демо работают на VPS за nginx, каждое — отдельный systemd-сервис на localhost.
+Наружу открыт только 80-й порт.
 
-1. Запушьте репозиторий на GitHub.
-2. Render → **New → Blueprint** → выберите репозиторий → **Apply**.
-3. Render создаст три веб-сервиса на free-плане. Первый деплой — 3–5 минут.
-4. Скопируйте выданные URL вида `https://<name>.onrender.com`.
+| Демо | URL | Внутренний порт | Сервис |
+|---|---|---|---|
+| Парсер каталога | http://45.82.13.184/parser/ | 8101 | `demo-parser` |
+| Конвертер криптовалют | http://45.82.13.184/crypto/ | 8102 | `demo-crypto` |
+| AI-ассистент | http://45.82.13.184/faq/ | 8103 | `demo-faq` |
+| Главная со ссылками | http://45.82.13.184/ | — | статика `/var/www/portfolio` |
 
-Локальный адрес `*/health` проверяется и на проде:
+### Как это устроено
+
+- Код: `/opt/portfolio` — клон этого репозитория, владелец `demo`.
+- Общий venv: `/opt/portfolio/.venv` со зависимостями всех трёх проектов.
+- Юниты: `/etc/systemd/system/demo-{parser,crypto,faq}.service`, захардённые
+  (`ProtectSystem=strict`, `NoNewPrivileges`, `SystemCallFilter=@system-service` и т.д.).
+- nginx: `/etc/nginx/sites-available/portfolio`, проксирует префиксы на localhost.
+
+Приложения поддерживают работу под префиксом: в шаблонах стоит
+`<base href="{{ root_path }}/">`, а ссылки на статику и API — относительные.
+Локально `root_path` пустой, поэтому `uvicorn app:app` работает как раньше.
+
+### Обновить после `git push`
 
 ```bash
-curl https://kwork-crypto-converter.onrender.com/health
+ssh root@45.82.13.184
+sudo -u demo git -C /opt/portfolio pull --ff-only
+systemctl restart demo-parser demo-crypto demo-faq
 ```
 
-### Если создаёте сервис вручную
+Если менялись зависимости — дополнительно:
 
-| Проект | Root Directory | Start Command |
-|---|---|---|
-| 02 Price Monitor | `projects/02-price-monitor` | `uvicorn app:app --host 0.0.0.0 --port $PORT` |
-| 03 Crypto Converter | `projects/03-crypto-converter` | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
-| 04 AI FAQ | `projects/04-ai-faq` | `uvicorn app:app --host 0.0.0.0 --port $PORT` |
+```bash
+sudo -u demo /opt/portfolio/.venv/bin/pip install -r /opt/portfolio/projects/<проект>/requirements.txt
+```
 
-Команда сборки для всех трёх: `pip install -r requirements.txt`.
+### Проверить, что живо
 
-## Cloudflare Pages / GitHub Pages (лендинг 01-lead-bot)
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" http://45.82.13.184/parser/
+curl -s -o /dev/null -w "%{http_code}\n" http://45.82.13.184/crypto/
+curl -s -o /dev/null -w "%{http_code}\n" http://45.82.13.184/faq/
+```
 
-Лендинг — статика, сервер не нужен.
+## Альтернатива: Render (облако)
 
-1. Корень публикации: `projects/01-lead-bot/site`
-2. Build command: пустой
-3. **Перед публикацией** впишите username бота в `site/config.js`:
+В корне лежит `render.yaml` — blueprint на те же три сервиса. Render →
+**New → Blueprint** → выбрать этот репозиторий → **Apply**.
 
-   ```js
-   window.LEADFLOW_BOT = "your_bot";   // без @
-   ```
+Почему не используется: на free-плане сервис засыпает через 15 минут без
+запросов, первый заход после сна — до 50 секунд. Для ссылки в кворке это плохо:
+заказчик открывает и уходит. VPS отвечает за 0.1–0.2 с.
 
-   Если оставить `YourBotUsername`, кнопка на лендинге будет вести в никуда.
+## Ограничения текущего размещения
 
-## Ограничения free-плана Render
-
-- Сервис засыпает после ~15 минут без запросов. Первый запрос после сна — до 50 секунд.
-  Для показа заказчику это нормально, но предупредите: «открывается с задержкой».
-- Диск эфемерный: `history.csv` (02) и `leads.csv` (01) не переживут редеплой.
-  Для демо это неважно; для реальных задач нужна БД или постоянный диск.
+- **HTTP без домена.** Ссылка выглядит как IP. Если нужен `demo.hauptmann.su` —
+  добавить A-запись на `45.82.13.184` (прокси Cloudflare выключить, иначе нужен
+  валидный сертификат на сервере).
+- **Один сервер на всё.** Демо живут рядом с Telegram-ботом. Для портфолио это
+  нормально; если бот начнёт получать реальные заказы — разносить.
 
 ## Чеклист перед публикацией ссылок
 
-- [ ] Все три `/health` отвечают `200`
-- [ ] Демо открывается с телефона, вёрстка не разъезжается
-- [ ] Скриншоты 1280px+ без посторонних окон и личных данных в кадре
-- [ ] На лендинге бота вписан реальный username в `site/config.js`
-- [ ] В кадр не попали токены, `.env` и логины
+- [ ] Все три `/`-страницы отвечают 200 и открываются с телефона
+- [ ] Стили подгружаются (проверить, что страница не «голая»)
+- [ ] Excel качается и открывается
+- [ ] В кадр скриншотов не попали данные бота и личные диалоги
