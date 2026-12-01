@@ -13,9 +13,12 @@
 | **B2B Contact Miner** | Сбор B2B-контактов: SERP → обход страниц → база + веб-кабинет | Flask, MySQL, Playwright, Nginx, Supervisor | [код](https://github.com/hauptmann1971/b2b-contact-miner) · кабинет — доступ по запросу |
 
 <p>
-  <img src="docs/screenshot_bot.jpg" alt="Telegram-бот: меню, кнопки, топ-100" width="260">
-  <img src="docs/screenshot_bot_rate.jpg" alt="Ответ бота: курс BTC к RUB" width="260">
-  <img src="docs/screenshot_desktop.png" alt="Десктоп на PySide6: поиск по 17 000+ монет" width="380">
+  <img src="docs/screenshot_bot.jpg" alt="Telegram-бот: меню и кнопки" width="220">
+  <img src="docs/screenshot_bot_top.jpg" alt="Топ-100 монет по капитализации с ценами" width="220">
+  <img src="docs/screenshot_bot_rate.jpg" alt="Ответ бота: курс BTC к RUB" width="220">
+</p>
+<p>
+  <img src="docs/screenshot_desktop.png" alt="Десктоп на PySide6: поиск по 17 000+ монет" width="420">
 </p>
 
 ## Живые демо
