@@ -20,7 +20,7 @@ async function ask(message) {
   addMsg(message, "user");
   input.value = "";
   try {
-    const res = await fetch("/api/chat", {
+    const res = await fetch("api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message }),

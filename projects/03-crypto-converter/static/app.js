@@ -14,7 +14,7 @@ form.addEventListener("submit", async (e) => {
   resultMeta.textContent = "Считаем";
 
   try {
-    const url = `/api/convert?amount=${encodeURIComponent(amount)}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+    const url = `api/convert?amount=${encodeURIComponent(amount)}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
     const res = await fetch(url);
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || "Ошибка");

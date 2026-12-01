@@ -134,6 +134,7 @@ async def dashboard(request: Request):
         {
             "products": products,
             "stats": stats,
+            "root_path": request.scope.get("root_path", ""),
             "count": len(products),
             "scraped_at": datetime.fromtimestamp(_cache["ts"]).strftime("%d.%m.%Y %H:%M:%S"),
             "cache_age": _age(),

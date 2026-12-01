@@ -84,7 +84,8 @@ async def index(request: Request):
     return templates.TemplateResponse(
         request,
         "index.html",
-        {"cards": cards, "coins": COINS, "fiats": FIATS},
+        {"cards": cards, "coins": COINS, "fiats": FIATS,
+         "root_path": request.scope.get("root_path", "")},
     )
 
 

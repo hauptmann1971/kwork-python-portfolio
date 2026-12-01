@@ -96,7 +96,9 @@ async def openai_answer(message: str) -> tuple[str, str] | None:
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
-    return templates.TemplateResponse(request, "index.html")
+    return templates.TemplateResponse(
+        request, "index.html", {"root_path": request.scope.get("root_path", "")}
+    )
 
 
 @app.post("/api/chat")
