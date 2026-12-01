@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Watchlist — Price Monitor</title>
+  <title>Price Monitor — парсер каталога</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -11,31 +11,66 @@
 </head>
 <body>
   <header>
-    <div class="brand">Watchlist</div>
-    <div class="meta">Обновлено {{ scraped_at }} · {{ count }} позиций</div>
+    <div class="brand">Price Monitor</div>
+    <div class="meta">обновлено {{ scraped_at }} · {{ count }} позиций · кеш {{ cache_age }}с из {{ cache_ttl }}с</div>
   </header>
 
   <main>
     <section class="intro">
-      <h1>Мониторинг цен</h1>
-      <p>Демо парсера на Python: HTML → таблица цен. Для заказчика на Kwork это образец выгрузки каталога в удобный вид (дальше — Excel/CSV и Telegram-алерт).</p>
+      <h1>Парсер каталога с пагинацией</h1>
+      <p>
+        Обходит страницы выдачи, собирает карточки товаров, повторы после ошибок
+        и выгрузка в Excel. Источник — <a href="{{ stats.source }}" target="_blank" rel="noopener">books.toscrape.com</a>,
+        публичный полигон для парсинга.
+      </p>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><span class="stat-v">{{ stats.pages_fetched }}</span><span class="stat-k">страниц обойдено</span></div>
+      <div class="stat"><span class="stat-v">{{ stats.requests }}</span><span class="stat-k">HTTP-запросов</span></div>
+      <div class="stat"><span class="stat-v">{{ stats.retries }}</span><span class="stat-k">повторов</span></div>
+      <div class="stat"><span class="stat-v">{{ stats.elapsed }}с</span><span class="stat-k">время</span></div>
+      <div class="stat"><span class="stat-v">{{ count }}</span><span class="stat-k">позиций</span></div>
+    </section>
+
+    {% if stats.note %}
+    <div class="notice">{{ stats.note }}</div>
+    {% endif %}
+
+    <section class="toolbar">
+      <form method="post" action="/refresh">
+        <button type="submit" class="btn btn-primary">Обновить данные</button>
+      </form>
+      <a class="btn" href="/api/export.xlsx">Скачать Excel</a>
+      <a class="btn" href="/api/export.csv">Скачать CSV</a>
     </section>
 
     <section class="table-wrap">
       <table>
         <thead>
           <tr>
+            <th class="c-idx">№</th>
             <th>Товар</th>
-            <th>Цена</th>
-            <th>Валюта</th>
+            <th class="c-price">Цена</th>
+            <th class="c-cur">Валюта</th>
+            <th class="c-rate">Рейтинг</th>
+            <th class="c-avail">Наличие</th>
           </tr>
         </thead>
         <tbody>
           {% for p in products %}
           <tr>
-            <td>{{ p.name }}</td>
-            <td class="num">{{ "%.0f"|format(p.price) }}</td>
-            <td>{{ p.currency }}</td>
+            <td class="c-idx">{{ loop.index }}</td>
+            <td>
+              {% if p.url %}<a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.name }}</a>
+              {% else %}{{ p.name }}{% endif %}
+            </td>
+            <td class="num c-price">{{ "{:,.2f}".format(p.price).replace(",", " ") }}</td>
+            <td class="c-cur">{{ p.currency or "—" }}</td>
+            <td class="c-rate">
+              {% if p.rating %}{{ "★" * p.rating }}{{ "☆" * (5 - p.rating) }}{% else %}—{% endif %}
+            </td>
+            <td class="c-avail">{{ p.availability or "—" }}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -43,8 +78,14 @@
     </section>
 
     <section class="note">
-      <h2>Как продавать</h2>
-      <p>В заказе меняете селекторы под сайт клиента. Этот дашборд — доказательство, что результат можно смотреть глазами, а не только «файл на почту».</p>
+      <h2>Что здесь показано заказчику</h2>
+      <p>
+        Пагинация: ссылка «next» находится в разметке и обходится циклом до лимита страниц.
+        Устойчивость: 429/5xx и таймауты повторяются с экспоненциальной паузой, учитывается
+        <code>Retry-After</code>. Вежливость: пауза между страницами и внятный User-Agent.
+        Результат отдаётся не только на экран, но и файлом, который открывается в Excel.
+        На реальном заказе меняются селекторы и адрес — логика остаётся.
+      </p>
     </section>
   </main>
 </body>
